@@ -12,6 +12,8 @@ pnpm dev
 
 修改 React 页面后，保存即可看到热更新。要停止开发服务，在终端按 Ctrl+C。
 
+需要保留安装、构建或测试的终端输出时，统一写入 [logs/](logs/)，例如 `pnpm build >> logs/build.log 2>&1`。Git 会忽略这些日志。应用运行日志可从「运行日志 → 打开日志目录」查看。
+
 ### 首次安装与依赖变更
 
 使用 Node.js 22.12+ 和 pnpm 10.33.4。项目通过 package.json 的 packageManager 固定 pnpm 版本。使用 Node.js 22 自带的 Corepack 时，可先执行 `corepack enable pnpm`。

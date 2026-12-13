@@ -29,6 +29,7 @@
 ## Development and verification
 
 - Use pnpm from the repository root. Run `pnpm install --frozen-lockfile` on first setup or after pulling dependency changes. For daily work, run `pnpm dev`.
+- Save captured installation, build, and test output under `logs/` (for example, `pnpm build >> logs/build.log 2>&1`). Keep the repository root free of log files.
 - Keep renderer-only packages in `devDependencies`. Put packages loaded at runtime by the main process in `dependencies`. Commit dependency changes with `pnpm-lock.yaml`.
 - Choose checks that exercise the change. Use `pnpm lint`, `pnpm typecheck`, and `pnpm test` for code changes. Run `pnpm test:e2e` for window, UI, and IPC behavior.
 - For bundle changes, run `pnpm build` followed by `pnpm size:check`. For updater changes, follow the two-version test in the README.
