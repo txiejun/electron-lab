@@ -1,0 +1,42 @@
+# Electron Hello World repository guidance
+
+## Start here
+
+- Read the [README](README.md) for setup and daily development. Check [package.json](package.json) for the Node.js requirement, pinned pnpm version, and available scripts.
+- Read the [architecture guide](docs/architecture.md) before changing process boundaries or IPC. Use the [verification checklist](docs/verification.md) for platform tests and the [release guide](docs/release.md) for packaging and updates.
+- Use paired CommonMark **bold** in chat replies. Keep punctuation that follows a bold label outside the markers, as in **Result**: passed.
+
+## Documentation
+
+- Keep the README focused on the project, quick start, and common workflows. Keep engineering procedures in `docs/` and actionable agent instructions here.
+- Use English kebab-case for new guide filenames. Update the README reading list and affected links when adding or moving a guide.
+- Keep examples, commands, and comments in sync with the implementation.
+
+## Scope and readability
+
+- Inspect the working tree before editing. Preserve unrelated changes and keep each task focused on a verifiable outcome.
+- Reuse existing components and utilities before adding dependencies or abstractions. Preserve third-party licenses and attribution.
+- Give each handwritten source file one primary responsibility. Aim for 300 lines or fewer and split larger files along responsibility boundaries when extending them.
+- Use descriptive names, straightforward control flow, and explicit field mappings at trust boundaries. Start primary source files with a short description of their purpose. Explain non-obvious ordering, constraints, and failure handling near the relevant code.
+
+## Process boundaries and security
+
+- Keep privileged operations and shared desktop state in `src/main/`. Expose narrow methods through [preload](src/preload/index.ts). The renderer uses `window.desktop`. Keep sandboxing and context isolation enabled and Node integration disabled.
+- For IPC changes, update the [shared contracts](src/shared/contracts.ts), [input schemas](src/main/services/policy.ts), main handlers, preload bridge, and affected callers together. Preserve field and error semantics. Validate the sender, frame, origin, and arguments in the main process.
+- Clean up subscriptions and background work when their owners close. Cover failure paths as well as successful requests.
+- Keep secrets, file contents, and clipboard data out of logs. Use isolated test data and local update feeds for testing.
+
+## Development and verification
+
+- Use pnpm from the repository root. Run `pnpm install --frozen-lockfile` on first setup or after pulling dependency changes. For daily work, run `pnpm dev`.
+- Keep renderer-only packages in `devDependencies`. Put packages loaded at runtime by the main process in `dependencies`. Commit dependency changes with `pnpm-lock.yaml`.
+- Choose checks that exercise the change. Use `pnpm lint`, `pnpm typecheck`, and `pnpm test` for code changes. Run `pnpm test:e2e` for window, UI, and IPC behavior.
+- For bundle changes, run `pnpm build` followed by `pnpm size:check`. For updater changes, follow the two-version test in the README.
+- For documentation changes, verify links and script names and run `git diff --check`. Report what ran, what passed, and what remains unverified. An empty test run does not count as a pass.
+
+## Git workflow
+
+- Use the current branch and worktree by default. When asked to create a feature branch, verify the latest `origin/main` and branch from it. Use `feature/<description>` or the requested branch name.
+- Review the staged diff. Include relevant documentation. Exclude secrets, signing material, dependencies, caches, generated builds, reports, and reference-only files.
+- Once the applicable checks pass, commit only the task's changes locally unless the user asks to skip the commit. Use `type(scope): summary` or `type: summary` and keep each commit focused on one purpose.
+- Push only when the user explicitly authorizes it. Treat release tags and publishing as separate actions that require explicit approval.
