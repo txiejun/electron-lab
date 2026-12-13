@@ -1,0 +1,83 @@
+{
+  "name": "electron-helloworld",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Electron desktop examples with React and Ant Design",
+  "author": "Electron Hello World",
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "electron-log": "^5",
+    "electron-store": "^11",
+    "electron-updater": "6.8.11",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@alicloud/cdn20180510": "^5",
+    "@alicloud/openapi-core": "1.0.10",
+    "@ant-design/icons": "6.3.4",
+    "@electron/asar": "^4",
+    "@playwright/test": "^1.56",
+    "@resvg/resvg-js": "^2",
+    "@types/ali-oss": "^6",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "ali-oss": "^6",
+    "antd": "6.7.3",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "eslint": "^9",
+    "playwright": "^1.56",
+    "png-to-ico": "^3",
+    "prettier": "^3",
+    "react": "^19",
+    "react-dom": "^19",
+    "rollup-plugin-visualizer": "^6",
+    "semver": "^7",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "^7",
+    "vitest": "^4",
+    "yaml": "^2"
+  },
+  "scripts": {
+    "postinstall": "install-electron",
+    "dev": "electron-vite dev",
+    "lint": "eslint .",
+    "format": "prettier --write src scripts config tests *.ts *.js package.json tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:e2e": "pnpm run build && playwright test tests/e2e --workers=1",
+    "build": "electron-vite build",
+    "analyze": "pnpm run build && pnpm run size:report",
+    "size:report": "tsx scripts/size-report.ts",
+    "size:check": "tsx scripts/size-report.ts --check",
+    "build:unpack": "pnpm run build && tsx scripts/build-release.ts --dir",
+    "build:win": "pnpm run build && tsx scripts/build-release.ts win-x64",
+    "build:mac:arm64": "pnpm run build && tsx scripts/build-release.ts mac-arm64",
+    "build:mac:x64": "pnpm run build && tsx scripts/build-release.ts mac-x64",
+    "update:server": "tsx scripts/server.ts",
+    "release:verify": "tsx scripts/verify-release.ts",
+    "icons": "tsx scripts/icons.ts",
+    "test:packaged": "tsx scripts/smoke.ts",
+    "build:next": "pnpm run build && tsx scripts/build-release.ts --next"
+  },
+  "packageManager": "pnpm@10.33.4",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "fsevents"
+    ],
+    "ignoredBuiltDependencies": [
+      "@alicloud/openapi-core",
+      "electron-winstaller"
+    ]
+  }
+}

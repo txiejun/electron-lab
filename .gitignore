@@ -1,0 +1,16 @@
+node_modules/
+out/
+reports/
+release/
+.cache/
+dist/
+test-results/
+playwright-report/
+*.log
+*.p12
+*.pfx
+*.p8
+*.key
+.env*
+.DS_Store
+release-next/

@@ -1,0 +1,37 @@
+name: Desktop CI
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm test
+      - run: pnpm run test:e2e
+      - run: pnpm exec tsx scripts/build-release.ts
+      - run: pnpm exec tsx scripts/build-release.ts --next
+      - run: pnpm run release:verify
+      - run: pnpm run release:verify --next
+      - run: pnpm run test:packaged --next
+      - run: pnpm run size:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-${{ matrix.os }}
+          path: reports/

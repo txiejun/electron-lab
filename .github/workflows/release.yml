@@ -1,0 +1,159 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [rollout, restore]
+        required: true
+        description: 选择目标版本标签再执行
+      version:
+        type: string
+        required: true
+        description: 目标版本号（不含 v）
+      percent:
+        type: number
+        required: true
+        default: 5
+        description: 目标比例（恢复完整旧版本使用 100）
+concurrency:
+  group: electron-releases
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  APP_ID: ${{ vars.APP_ID }}
+  UPDATE_BASE_URL: ${{ vars.UPDATE_BASE_URL }}
+jobs:
+  validate:
+    if: startsWith(github.ref, 'refs/tags/v') && github.ref_protected
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: node -e "if ('v'+require('./package.json').version !== process.env.GITHUB_REF_NAME) process.exit(1)"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint && pnpm run typecheck && pnpm test && pnpm run test:e2e
+  build:
+    needs: validate
+    if: github.event_name == 'push'
+    environment: signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: mac-arm64
+            os: '["macos-15"]'
+          - target: mac-x64
+            os: '["macos-15"]'
+          - target: win-x64
+            os: '["self-hosted","Windows","X64","signing"]'
+    runs-on: ${{ fromJSON(matrix.os) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Sign and notarize
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          pnpm exec tsx scripts/build-release.ts ${{ matrix.target }} --official
+          bundle=$(find release -maxdepth 5 -name 'ElectronHello*.app' | head -1)
+          codesign --verify --deep --strict --verbose=2 "$bundle"
+          spctl --assess --type execute --verbose "$bundle"
+          xcrun stapler validate "$bundle"
+      - name: Sign Windows
+        if: runner.os == 'Windows'
+        env:
+          WINDOWS_PUBLISHER_NAME: ${{ vars.WINDOWS_PUBLISHER_NAME }}
+        shell: pwsh
+        run: |
+          pnpm exec tsx scripts/build-release.ts win-x64 --official
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $binaries = @(Get-ChildItem release -Recurse -Filter 'ElectronHello*.exe')
+          if ($binaries.Count -lt 2) { throw 'Missing binaries' }
+          foreach ($file in $binaries) {
+            $sig = Get-AuthenticodeSignature $file.FullName
+            if ($sig.Status -ne 'Valid' -or !$sig.TimeStamperCertificate -or $sig.SignerCertificate.GetNameInfo('SimpleName',$false) -ne $env:WINDOWS_PUBLISHER_NAME) { throw 'Invalid signature' }
+          }
+      - run: pnpm run release:verify --official ${{ matrix.target }}
+      - run: pnpm run size:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            release/*/*/*.exe
+            release/*/*/*.dmg
+            release/*/*/*.zip
+            release/*/*/*.blockmap
+            release/*/*/latest*.yml
+            release/*/*/beta*.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ matrix.target }}
+          path: reports/
+  publish:
+    needs: [validate, build]
+    if: always() && needs.validate.result == 'success' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.build.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          pattern: binary-*
+          merge-multiple: true
+          path: release/
+      - if: github.event_name == 'push'
+        run: pnpm run release:verify --official
+      - id: cloud
+        uses: aliyun/configure-aliyun-credentials-action@1e5248c8d5d93a8781ac344a68e19a43341e79e6
+        with:
+          role-to-assume: ${{ vars.ALIYUN_ROLE_ARN }}
+          oidc-provider-arn: ${{ vars.ALIYUN_OIDC_PROVIDER_ARN }}
+      - run: pnpm exec tsx scripts/publish.ts
+        env:
+          OSS_PREFIX: ${{ vars.OSS_PREFIX }}
+          OSS_REGION: ${{ vars.OSS_REGION }}
+          OSS_BUCKET: ${{ vars.OSS_BUCKET }}
+          ALI_ACCESS_KEY_ID: ${{ steps.cloud.outputs.aliyun-access-key-id }}
+          ALI_ACCESS_KEY_SECRET: ${{ steps.cloud.outputs.aliyun-access-key-secret }}
+          ALI_SECURITY_TOKEN: ${{ steps.cloud.outputs.aliyun-security-token }}
+          PUBLISH_MODE: ${{ inputs.action || 'publish' }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          ROLLOUT: ${{ inputs.percent }}

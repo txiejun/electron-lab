@@ -1,0 +1,24 @@
+import log from 'electron-log/main'
+import { existsSync, renameSync, rmSync } from 'node:fs'
+import type { RecordLine } from '../../shared/contracts'
+export function logger(emit: (line: RecordLine) => void) {
+  const lines: RecordLine[] = []
+  log.transports.ipc.level = false
+  log.transports.file.maxSize = 5 * 1024 * 1024
+  log.transports.file.archiveLogFn = (file) => {
+    const path = file.path
+    rmSync(path + '.4', { force: true })
+    for (let i = 3; i >= 0; i--) {
+      const src = i ? path + '.' + i : path
+      if (existsSync(src)) renameSync(src, path + '.' + (i + 1))
+    }
+  }
+  const write = (text: string, level: RecordLine['level'] = 'info') => {
+    const line = { time: new Date().toLocaleTimeString('zh-CN', { hour12: false }), level, text }
+    log[level](text)
+    lines.push(line)
+    if (lines.length > 250) lines.shift()
+    emit(line)
+  }
+  return { lines, write, file: () => log.transports.file.getFile().path }
+}
