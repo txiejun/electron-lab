@@ -36,7 +36,7 @@
 
 ## Git workflow
 
-- Use the current branch and worktree by default. When asked to create a feature branch, verify the latest `origin/main` and branch from it. Use `feature/<description>` or the requested branch name.
+- Follow the [branch rules](docs/engineering/git-workflow.md#branches). Use the current branch and worktree by default. Create requested task branches from the verified latest `origin/main` and preserve existing work.
 - Review the staged diff. Include relevant documentation. Exclude secrets, signing material, dependencies, caches, generated builds, reports, and reference-only files.
-- Once the applicable checks pass, commit only the task's changes locally unless the user asks to skip the commit. Use `type(scope): summary` or `type: summary` and keep each commit focused on one purpose.
-- Push only when the user explicitly authorizes it. Treat release tags and publishing as separate actions that require explicit approval.
+- Once the applicable checks pass, commit only the task's changes locally unless the user asks to skip the commit. Follow the [commit rules](docs/engineering/git-workflow.md#commits). Write English subjects in the form `type(scope): summary` or `type: summary`.
+- Follow the [review and merge rules](docs/engineering/git-workflow.md#review-and-merge). Push only with explicit authorization. Never force-push. Treat [release tags and publishing](docs/engineering/git-workflow.md#releases) as separate actions that require explicit approval.

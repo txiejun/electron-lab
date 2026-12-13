@@ -79,5 +79,6 @@ pnpm run test:packaged --next
 1. [架构与 IPC](docs/architecture.md) 介绍如何从一次点击追踪到所有窗口。
 2. [打包和正式上线手册](docs/release.md) 介绍签名、OSS、GitHub Actions、灰度和恢复。
 3. [测试记录与验收清单](docs/verification.md) 区分本机已测项目和正式环境待验证项。
+4. [Git 工作流（英文）](docs/engineering/git-workflow.md) 说明分支命名、提交格式、合并检查和发布授权。
 
 独立项目只包含桌面功能，未加入模型、数据库或业务后端。
