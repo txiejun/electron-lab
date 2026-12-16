@@ -29,7 +29,7 @@ export function releaseConfig(target: string, version: string, official: boolean
     throw Error('应用标识无效')
   const appId = id + (channel === 'stable' ? '' : '.' + channel)
   const productName =
-    'ElectronHello' + (channel === 'stable' ? '' : channel === 'beta' ? 'Beta' : 'Test')
+    'Electron Lab' + (channel === 'stable' ? '' : channel === 'beta' ? ' Beta' : ' Test')
   const feed = channel === 'beta' ? 'beta' : 'latest'
   const path = channel + '/' + target
   const url = root.replace(/\/$/, '') + '/' + path + '/'

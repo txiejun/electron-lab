@@ -1,9 +1,9 @@
 {
-  "name": "electron-helloworld",
+  "name": "electron-lab",
   "version": "1.0.0",
   "private": true,
-  "description": "Electron desktop examples with React and Ant Design",
-  "author": "Electron Hello World",
+  "description": "Interactive Electron labs for IPC, native desktop APIs, packaging and auto-updates",
+  "author": "Electron Lab",
   "type": "module",
   "main": "out/main/index.js",
   "engines": {

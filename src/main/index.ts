@@ -20,7 +20,7 @@ import {
 import Store from 'electron-store'
 import updater from 'electron-updater'
 import { readFile } from 'node:fs/promises'
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join, dirname, extname } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { tasks } from './services/task'
@@ -35,10 +35,14 @@ const env: string = app.isPackaged ? meta.channel : 'dev'
 const name: string = app.isPackaged
   ? meta.productName
   : process.env.ELECTRON_TEST
-    ? 'ElectronHello E2E'
-    : 'ElectronHello Dev'
+    ? 'Electron Lab E2E'
+    : 'Electron Lab Dev'
 app.setName(name)
-app.setPath('userData', join(app.getPath('appData'), name))
+// Keep existing profiles in place so settings and the single-instance lock survive the rename.
+const dataRoot = app.getPath('appData')
+const legacy = join(dataRoot, name.replace('Electron Lab', 'ElectronHello').replace(/ (Beta|Test)$/, '$1'))
+const profile = join(dataRoot, name)
+app.setPath('userData', !existsSync(profile) && existsSync(legacy) ? legacy : profile)
 app.setPath('sessionData', app.getPath('userData'))
 app.setAppUserModelId(meta.applicationId || 'com.example.electronhello.dev')
 protocol.registerSchemesAsPrivileged([
@@ -372,7 +376,7 @@ function start() {
           : '通知发送失败，请检查系统通知权限'
       )
     try {
-      const n = new Notification({ title: 'Electron Hello World', body: body.data })
+      const n = new Notification({ title: 'Electron Lab', body: body.data })
       n.once('click', show)
       n.once('failed', failed)
       n.once('show', () => log.write('system:notify · 系统已接收通知'))

@@ -10,7 +10,6 @@ extraResources:
     to: tray
 asar: true
 compression: normal
-artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 detectUpdateChannel: false
 generateUpdatesFilesForAllChannels: false
 win:

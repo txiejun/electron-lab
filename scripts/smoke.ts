@@ -13,9 +13,9 @@ const exe =
     ? resolve(
         root,
         process.arch === 'arm64' ? 'mac-arm64' : 'mac',
-        'ElectronHelloTest.app/Contents/MacOS/ElectronHelloTest'
+        'Electron Lab Test.app/Contents/MacOS/Electron Lab Test'
       )
-    : resolve(root, 'win-unpacked/ElectronHelloTest.exe')
+    : resolve(root, 'win-unpacked/Electron Lab Test.exe')
 if (!existsSync(exe)) throw Error('请先构建测试包 ' + target)
 const next = process.argv.includes('--next')
 const resources = resolve(dirname(exe), process.platform === 'darwin' ? '../Resources' : 'resources')

@@ -1,4 +1,4 @@
-# Electron Hello World repository guidance
+# Electron Lab repository guidance
 
 ## Start here
 

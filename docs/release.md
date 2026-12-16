@@ -6,10 +6,10 @@
 
 | 环境 | 产品名 | 更新源 |
 |---|---|---|
-| 开发 | ElectronHello Dev | 不检查 |
-| 本地测试 | ElectronHelloTest | http://127.0.0.1:8787/test/目标架构/ |
-| Beta | ElectronHelloBeta | UPDATE_BASE_URL/beta/目标架构/ |
-| 正式 | ElectronHello | UPDATE_BASE_URL/stable/目标架构/ |
+| 开发 | Electron Lab Dev | 不检查 |
+| 本地测试 | Electron Lab Test | http://127.0.0.1:8787/test/目标架构/ |
+| Beta | Electron Lab Beta | UPDATE_BASE_URL/beta/目标架构/ |
+| 正式 | Electron Lab | UPDATE_BASE_URL/stable/目标架构/ |
 
 应用名决定 userData、会话存储与单实例锁目录。正式 APP_ID、Windows 发布者、macOS 开发团队、域名、产品名确定后应长期保持一致。Beta 的 APP_ID 会追加 .beta。
 
@@ -30,8 +30,8 @@
 | 名称 | 值 |
 |---|---|
 | APP_ID | 自有反向域名应用 ID，禁止 com.example 前缀 |
-| UPDATE_BASE_URL | 例如 https://updates.your-domain.com/electron-hello |
-| OSS_PREFIX | electron-hello，与 URL 路径一致 |
+| UPDATE_BASE_URL | 例如 https://updates.your-domain.com/electron-lab |
+| OSS_PREFIX | electron-lab，与 URL 路径一致 |
 | OSS_BUCKET | 专用 Bucket 名称 |
 | OSS_REGION | 例如 oss-cn-hangzhou |
 | ALIYUN_ROLE_ARN | RAM 发布角色 ARN |

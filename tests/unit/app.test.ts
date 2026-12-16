@@ -103,7 +103,7 @@ describe('发布', () => {
   it('拒绝错误架构、损坏的安装包及缺失 blockmap', () => {
     const dir = mkdtempSync(join(tmpdir(), 'hello-'))
     try {
-      const url = 'ElectronHello-1.0.1-win-x64.exe',
+      const url = 'ElectronLab-1.0.1-win-x64.exe',
         version = '1.0.1',
         content = Buffer.from('abc')
       const raw = Buffer.from(

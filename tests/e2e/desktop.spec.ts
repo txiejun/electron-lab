@@ -23,6 +23,7 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
       }
     })
     await expect(page.getByRole('heading', { name: 'Hello, Electron!' })).toBeVisible()
+    await expect(page).toHaveTitle('Electron Lab')
     expect(await page.evaluate(() => typeof window.require)).toBe('undefined')
     await page.evaluate(() => window.desktop.counter.reset())
     await page.getByLabel('增加计数').click()

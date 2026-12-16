@@ -5,7 +5,7 @@ import pkg from '../package.json'
 
 // Use a private bundle so signing never changes pnpm's shared Electron files.
 export function macDevExecutable() {
-  const name = 'ElectronHello Dev'
+  const name = 'Electron Lab Dev'
   const root = resolve('.cache', 'dev-' + pkg.devDependencies.electron + '-' + process.arch)
   const bundle = join(root, name + '.app')
   const executable = join(bundle, 'Contents/MacOS/Electron')

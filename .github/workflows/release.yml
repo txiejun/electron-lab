@@ -78,7 +78,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           pnpm exec tsx scripts/build-release.ts ${{ matrix.target }} --official
-          bundle=$(find release -maxdepth 5 -name 'ElectronHello*.app' | head -1)
+          bundle=$(find release -maxdepth 5 -name 'Electron Lab*.app' | head -1)
           codesign --verify --deep --strict --verbose=2 "$bundle"
           spctl --assess --type execute --verbose "$bundle"
           xcrun stapler validate "$bundle"
@@ -90,7 +90,7 @@ jobs:
         run: |
           pnpm exec tsx scripts/build-release.ts win-x64 --official
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-          $binaries = @(Get-ChildItem release -Recurse -Filter 'ElectronHello*.exe')
+          $binaries = @(Get-ChildItem release -Recurse -Include 'ElectronLab*.exe','Electron Lab*.exe')
           if ($binaries.Count -lt 2) { throw 'Missing binaries' }
           foreach ($file in $binaries) {
             $sig = Get-AuthenticodeSignature $file.FullName

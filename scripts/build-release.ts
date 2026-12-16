@@ -24,6 +24,8 @@ const output = (args.includes('--next') ? 'release-next/' : 'release/') + meta.p
 const config = parse(readFileSync('electron-builder.yml', 'utf8'))
 config.directories.output = output
 config.productName = meta.productName
+// Update manifests require filenames without spaces.
+config.artifactName = meta.productName.replaceAll(' ', '') + '-${version}-${os}-${arch}.${ext}'
 config.appId = meta.appId
 config.extraMetadata = {
   version,
