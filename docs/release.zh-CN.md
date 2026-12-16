@@ -2,6 +2,23 @@
 
 [English](release.md) | **简体中文**
 
+## GitHub Releases
+
+使用 [GitHub Release](../.github/workflows/github-release.yml) 直接提供下载。下方编号章节介绍独立的 OSS/CDN 签名发布流程。同一个正式版标签只选一条发布路径。直发包使用独立的 Electron Lab GitHub 用户目录，需手动更新，无需云服务或签名凭据。macOS 仅临时签名、未经公证，Windows 未签名，系统可能阻止安装。
+
+| 平台 | 架构 | 下载格式 |
+|---|---|---|
+| macOS | arm64、x64、universal | DMG、ZIP |
+| Windows | x64、arm64 | NSIS EXE |
+| Linux | x64、arm64 | AppImage、DEB |
+
+Electron 45.7.0 不提供 Windows ia32 和 Linux armv7l 二进制包。此工作流不提交应用商店。
+
+1. 将工作流合入 main。保护 main 和版本标签，确认仓库规则允许发布任务使用具有 `contents: write` 权限的 GitHub 令牌更新 main 和创建 v* 注释标签。原子推送受阻时发布停止。
+2. 选择 **Actions → GitHub Release → Run workflow → main**。选择 `patch`（1.0.0 → 1.0.1）、`minor` 或 `major`。可在 `release_note` 填写中文摘要。默认勾选 `preview_only`，可查看分组提交记录并运行桌面 CI 和七项构建，不发布。预览与正式发布分开运行，发布前再次核对源码 SHA。
+3. 获得发布授权后取消勾选 `preview_only` 并重新运行。文件无变化时跳过。工作流校验产物后，将 package.json、CHANGELOG.md 的提交和版本标签原子推送，上传 12 个安装包和 SHA256SUMS 到草稿，核对 GitHub 摘要后公开为 Latest 正式版。内置令牌可避免触发另一条标签推送工作流。检查 [Releases](https://github.com/txiejun/electron-lab/releases) 并在各平台验收安装。
+4. 推送前 main 有新提交时重新运行。推送成功后若中断，从 main 重新触发可复用原运行的 `binary-*` 产物（保留 14 天）续发待完成版本。标签记录运行 ID 和 SHA256SUMS 摘要。后续提交留给下一版。重试前核对运行摘要、草稿和标签。产物过期、标签冲突或摘要不符时停止排查，不移动标签或覆盖已发布附件。
+
 ## 1. 先在本地验证
 
 按 [本地升级演练](../README.zh-CN.md#本地升级演练) 构建测试包。不要直接调用 electron-builder，应用 ID、渠道、版本、更新地址及签名要求由 [构建脚本](../scripts/build-release.ts) 和 [环境配置](../config/release.ts) 注入。每次打包都会重建该渠道和架构的输出目录。`--next` 使用独立目录。不要将需要保留的资料放在这些目录中。

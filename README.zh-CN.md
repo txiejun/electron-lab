@@ -53,6 +53,10 @@ pnpm test:packaged --next
 
 测试临时启动 `127.0.0.1:8787` 更新源，下载后选择「稍后安装」并关闭服务。实际安装和重启需另行验收。手动演练时，将最后一条换成 `pnpm update:server --next`，启动 `release/test/` 下的旧版并进入「自动更新」。测试包仅供本机使用。
 
+## GitHub 下载
+
+在 [Releases](https://github.com/txiejun/electron-lab/releases) 下载独立安装包。维护者可在 **Actions → GitHub Release** 预览版本号和更新日志。签名限制、正式发布及重试步骤见 [发布手册](docs/release.zh-CN.md#github-releases)。
+
 ## 项目文档
 
 - [架构与实验](docs/architecture.zh-CN.md) · 进程边界、源码入口和故障排查

@@ -2,6 +2,23 @@
 
 **English** | [简体中文](release.zh-CN.md)
 
+## GitHub Releases
+
+Use [GitHub Release](../.github/workflows/github-release.yml) for direct downloads. The numbered sections below describe the separate signed OSS/CDN workflow. Choose one distribution path for a stable tag. GitHub builds use their own Electron Lab GitHub profile and manual updates. They need no cloud or signing credentials. macOS uses ad hoc signing without notarization and Windows is unsigned. OS policy may block installation.
+
+| Platform | CPU | Downloads |
+|---|---|---|
+| macOS | arm64, x64, universal | DMG, ZIP |
+| Windows | x64, arm64 | NSIS EXE |
+| Linux | x64, arm64 | AppImage, DEB |
+
+Electron 45.7.0 provides neither Windows ia32 nor Linux armv7l binaries. This workflow does not submit to stores.
+
+1. Make the workflow available on main. Protect main and release tags and check that repository rules allow the publishing job's GitHub token to update main and create annotated v* tags with `contents: write`. A blocked atomic push stops the release.
+2. Select **Actions → GitHub Release → Run workflow → main**. Choose `patch` (1.0.0 → 1.0.1), `minor` or `major`. Optionally supply a Chinese summary in `release_note`. Leave `preview_only` checked to review the commit groups and run desktop CI and seven builds without publishing. Preview and publish are separate runs. Check the source SHA again before publishing.
+3. With release approval, clear `preview_only` and run again. Unchanged trees are skipped. The job verifies checksums, atomically pushes package.json and CHANGELOG.md with the version tag, uploads 12 downloads and SHA256SUMS to a draft, checks GitHub digests and publishes a stable Latest release. The built-in token avoids triggering the separate tag push workflow. Check [Releases](https://github.com/txiejun/electron-lab/releases) and test installation on each platform.
+4. If main advances before reservation, start again. After a successful push, dispatch again from main to resume the pending version using the original run's `binary-*` artifacts (14 days). The tag records the run ID and SHA256SUMS digest. New commits wait for the next version. Check the run summary, draft and tag before retrying. Stop on missing artifacts, conflicting tags or digest mismatches. Never move tags or replace published assets.
+
 ## 1. Verify locally
 
 Follow the [local update test](../README.md#test-a-local-update) to build test packages. Avoid invoking electron-builder directly. The [build script](../scripts/build-release.ts) and [environment configuration](../config/release.ts) supply the app ID, channel, version, update URL, and signing requirements. Each build recreates the output directory for its channel and architecture. `--next` uses a separate directory. Keep files you need to preserve outside these directories.

@@ -1,0 +1,130 @@
+name: GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 版本升级方式
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      preview_only:
+        description: 只预览和构建，不写入 main、标签或 Release
+        type: boolean
+        default: true
+      release_note:
+        description: 可选的中文更新摘要
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: electron-releases
+  cancel-in-progress: false
+env:
+  BUMP: ${{ inputs.bump }}
+  RELEASE_NOTE: ${{ inputs.release_note }}
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/github/prepare.mjs
+
+  verify:
+    needs: plan
+    if: needs.plan.outputs.mode == 'new'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.mode == 'new'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: mac-arm64 }
+          - { os: macos-15, target: mac-x64 }
+          - { os: macos-15, target: mac-universal }
+          - { os: windows-2022, target: win-x64 }
+          - { os: windows-2022, target: win-arm64 }
+          - { os: ubuntu-24.04, target: linux-x64 }
+          - { os: ubuntu-24.04, target: linux-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - shell: bash
+        run: pnpm exec tsx scripts/github/build.ts "$TARGET" "$VERSION"
+      - run: pnpm size:check
+      - uses: actions/upload-artifact@v4
+        if: '!inputs.preview_only'
+        with:
+          name: binary-${{ matrix.target }}
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            release/github/${{ matrix.target }}/ElectronLab-*.exe
+            release/github/${{ matrix.target }}/ElectronLab-*.dmg
+            release/github/${{ matrix.target }}/ElectronLab-*.zip
+            release/github/${{ matrix.target }}/ElectronLab-*.AppImage
+            release/github/${{ matrix.target }}/ElectronLab-*.deb
+            release/github/${{ matrix.target }}/*.sha256
+
+  publish:
+    needs: [plan, verify, build]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' && !inputs.preview_only &&
+      needs.plan.result == 'success' &&
+      ((needs.plan.outputs.mode == 'new' && needs.verify.result == 'success' && needs.build.result == 'success') ||
+      needs.plan.outputs.mode == 'resume')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.run }}
+          pattern: binary-*
+          merge-multiple: true
+          path: downloads
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          ARTIFACT_RUN: ${{ needs.plan.outputs.run }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/github/publish.mjs

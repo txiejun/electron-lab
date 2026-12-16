@@ -9,7 +9,9 @@ export function updates(
   let state: Update =
     env === 'dev'
       ? { status: 'disabled', message: '开发环境不连接更新源，请用测试安装包演练升级。' }
-      : { status: 'idle' }
+      : env === 'github'
+        ? { status: 'disabled', message: '请从 GitHub Releases 下载新版本并手动安装。' }
+        : { status: 'idle' }
   const set = (value: Update) => {
     state = value
     emit(value)

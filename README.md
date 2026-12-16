@@ -53,6 +53,10 @@ pnpm test:packaged --next
 
 The test starts a temporary feed at `127.0.0.1:8787`, downloads the update, selects 稍后安装 (install later), and stops the server. Verify installation and restart separately. To try it manually, replace the last command with `pnpm update:server --next`, launch the older build from `release/test/`, and open 自动更新 (automatic updates). Use test builds locally only.
 
+## GitHub downloads
+
+Get standalone packages from [Releases](https://github.com/txiejun/electron-lab/releases). Maintainers can preview a version bump and the changelog in **Actions → GitHub Release**. See the [release guide](docs/release.md#github-releases) for signing limits, publishing and retries.
+
 ## Project documentation
 
 - [Architecture and labs](docs/architecture.md) covers process boundaries, source files, and troubleshooting.

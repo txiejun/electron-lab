@@ -34,7 +34,7 @@ describe('桌面安全边界', () => {
     expect(shouldHide('running', false)).toBe(false)
   })
 })
-function fake() {
+function fake(channel = 'stable') {
   const current: Update[] = []
   const flag = vi.fn()
   const client = Object.assign(new EventEmitter(), {
@@ -44,10 +44,16 @@ function fake() {
     downloadUpdate: vi.fn().mockResolvedValue([]),
     quitAndInstall: vi.fn()
   })
-  const service = updates(client as unknown as AppUpdater, 'stable', (s) => current.push(s), flag)
+  const service = updates(client as unknown as AppUpdater, channel, (s) => current.push(s), flag)
   return { current, service, client, flag }
 }
 describe('更新', () => {
+  it('GitHub 直发包只提示手动更新', async () => {
+    const { client, service } = fake('github')
+    await service.check()
+    expect(service.state().status).toBe('disabled')
+    expect(client.checkForUpdates).not.toHaveBeenCalled()
+  })
   it('重复点击仅发起一次检查，下载后才能安装', async () => {
     const { client, service, flag } = fake()
     service.install()
