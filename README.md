@@ -78,6 +78,8 @@ pnpm run test:packaged --next
 
 **阅读路径**
 
+第一次接触 Electron，可以先读[从零上手 Electron：多窗口计数器实战](docs/electron-in-practice.md)，跟着示例运行应用、追踪一次点击。
+
 1. [架构与 IPC](docs/architecture.md) 介绍如何从一次点击追踪到所有窗口。
 2. [打包和正式上线手册](docs/release.md) 介绍签名、OSS、GitHub Actions、灰度和恢复。
 3. [测试记录与验收清单](docs/verification.md) 区分本机已测项目和正式环境待验证项。
