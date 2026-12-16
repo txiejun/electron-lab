@@ -9,7 +9,10 @@
 ## Documentation
 
 - Keep the README focused on the project, quick start, and common workflows. Keep engineering procedures in `docs/` and actionable agent instructions here.
-- Use English kebab-case for new guide filenames. Update the README reading list and affected links when adding or moving a guide.
+- Use English kebab-case for new guide filenames. Keep English as the default in `README.md` and project guides under `docs/`. Pair each with a Simplified Chinese sibling such as `README.zh-CN.md` or `architecture.zh-CN.md`.
+- Add, revise, move, or remove project explanations in both languages in the same commit. Keep examples, warnings, commands, and verification status equivalent.
+- Place an English / 简体中文 switch below each title. Bold the current language and link to its counterpart. Keep guide links and section anchors in the reader's language. Check both README reading lists, switches, and links after edits.
+- Keep repository rules here and in `docs/engineering/`. The [Git workflow](docs/engineering/git-workflow.md) and other contributor rules are outside the bilingual project guides and both README reading lists.
 - Keep examples, commands, and comments in sync with the implementation.
 
 ## Scope and readability

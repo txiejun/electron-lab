@@ -1,27 +1,29 @@
-# 测试与验收
+# Testing and verification
 
-## 自动化覆盖
+**English** | [简体中文](verification.zh-CN.md)
 
-| 检查 | 验证范围 |
+## Automated coverage
+
+| Check | Coverage |
 |---|---|
-| `pnpm test` | [单元测试](../tests/unit/)覆盖来源、路径、参数、托盘退出条件、更新重试、清单校验和 CDN 回读失败后的恢复 |
-| `pnpm test:e2e` | [真实窗口测试](../tests/e2e/desktop.spec.ts)覆盖页面与 CSP 报错、回显范围、跨窗口计数、任务取消与异常恢复、主题、关窗驻留和辅助窗口销毁 |
-| 文件预览（随 E2E 执行） | [模拟文件选择框](../tests/e2e/file-preview.ts)，实际读取文件，检查 2 MiB 边界、编码、扩展名、取消选择和日志隐私 |
-| [双版本测试](../README.md#本地升级演练) | 使用本地更新源验证检查、下载和安装提示。自动选择「稍后安装」 |
+| `pnpm test` | [Unit tests](../tests/unit/) cover origins, paths, arguments, tray exit conditions, update retries, manifest validation, and recovery after failed CDN readback. |
+| `pnpm test:e2e` | [Real window tests](../tests/e2e/desktop.spec.ts) check page and CSP errors, echo recipients, shared counts, task cancellation and recovery, themes, close-to-tray behavior, and secondary window destruction. |
+| File preview within E2E | A [mock file picker](../tests/e2e/file-preview.ts) selects real files to test the 2 MiB limit, encoding, extensions, cancellation, and log privacy. |
+| [Two-version test](../README.md#test-a-local-update) | A local feed exercises update checks, downloads, and the installation prompt. The test selects 稍后安装 (install later). |
 
-## 构建体积
+## Build size
 
-执行 `pnpm build` 后运行 `pnpm size:check`。[检查脚本](../scripts/size-report.ts)限制首页 JS gzip ≤ 500 KiB、全部渲染 JS gzip ≤ 1.2 MiB、静态资源与图标 ≤ 2 MiB。检查安装包内重复依赖前需先打包。
+Run `pnpm build` followed by `pnpm size:check`. The [size check](../scripts/size-report.ts) limits gzipped JavaScript to 500 KiB for the home page and 1.2 MiB for the entire renderer. Static assets and icons have a 2 MiB limit. Package the app first to check for duplicate dependencies in the package.
 
-运行 `pnpm analyze` 在 `reports/` 查看 `bundle.html`、`modules.json` 和 `size.json`。同平台同类型产物较[体积基线](../config/size-baseline.json)增长超过 10% 时检查失败。首次正式发布时按报告中的包名和字节数更新基线，先核对依赖、Electron 版本及签名变化。
+Run `pnpm analyze` to generate `bundle.html`, `modules.json`, and `size.json` in `reports/`. The check fails if an artifact grows more than 10% above the [baseline](../config/size-baseline.json) for its platform and type. For the first official release, review dependency, Electron version, and signing changes before updating the baseline with package names and byte counts from the report.
 
-## 已完成的本地演练
+## Completed local tests
 
-1.0.0 和 1.0.1 已构建 macOS arm64、macOS x64 和 Windows x64 测试包，并校验清单、架构、大小、SHA-512 和差分文件。在 Apple Silicon 上从 DMG 复制应用，卸载镜像后启动，验证 Preload、工作进程和从 1.0.0 下载 1.0.1 的流程。实际安装仍待验证。
+Test packages for 1.0.0 and 1.0.1 were built for macOS arm64, macOS x64, and Windows x64. Checks covered manifests, architectures, sizes, SHA-512 hashes, and differential update files. On Apple Silicon, the app was copied from the DMG and launched after ejecting the image. Preload, the worker, and downloading 1.0.1 from 1.0.0 were verified. Installation remains unverified.
 
-## 正式发布前仍需验证
+## Before release
 
-- 在真实 Windows x64 环境执行 NSIS 新装、快捷方式、通知、托盘、升级、卸载和重装。检查程序、开始菜单及桌面快捷方式的增删和用户设置保留策略。
-- 在 Intel Mac 和 Apple Silicon 分别检验 Developer ID、公证票据、首次打开、由旧版选择立即重启安装、新版本号及配置保留。确认升级不会被关闭到托盘拦截。
-- 测试重复启动、系统退出、托盘菜单、全局快捷键被占用、系统通知授权、断网、错误的签名和更新源、多个显示器切换等系统相关场景。
-- 在受保护的 GitHub 环境中验证 Windows 硬件签名、Apple 公证、OIDC、OSS/CDN 上传、Range、灰度和清单恢复。保留发布审批、校验与下载日志。当前没有对外上传或签发正式版本。
+- On a real Windows x64 system, test a fresh NSIS install, shortcuts, notifications, tray, upgrade, uninstall, and reinstall. Check creation and removal of the application and Start menu and desktop shortcuts, plus retention of user settings.
+- On both Intel and Apple Silicon Macs, check Developer ID, the notarization ticket, first launch, immediate restart and installation from the old version, the new version number, and retained settings. Confirm close-to-tray behavior does not block updates.
+- Test repeated launches, system shutdown, tray menus, occupied global shortcuts, notification permissions, network loss, invalid signatures and feeds, and switching between displays.
+- In a protected GitHub environment, verify Windows hardware signing, Apple notarization, OIDC, OSS/CDN uploads, Range requests, staged rollout, and manifest recovery. Retain approval, verification, and download logs. No external upload or official release has taken place.

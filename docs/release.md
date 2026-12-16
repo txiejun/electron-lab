@@ -1,74 +1,76 @@
-# 发布操作手册
+# Release guide
 
-## 1. 先在本地验证
+**English** | [简体中文](release.zh-CN.md)
 
-按 [本地升级演练](../README.md#本地升级演练) 构建测试包。不要直接调用 electron-builder，应用 ID、渠道、版本、更新地址及签名要求由 [构建脚本](../scripts/build-release.ts) 和 [环境配置](../config/release.ts) 注入。每次打包都会重建该渠道和架构的输出目录。`--next` 使用独立目录。不要将需要保留的资料放在这些目录中。
+## 1. Verify locally
 
-| 环境 | 产品名 | 更新源 |
+Follow the [local update test](../README.md#test-a-local-update) to build test packages. Avoid invoking electron-builder directly. The [build script](../scripts/build-release.ts) and [environment configuration](../config/release.ts) supply the app ID, channel, version, update URL, and signing requirements. Each build recreates the output directory for its channel and architecture. `--next` uses a separate directory. Keep files you need to preserve outside these directories.
+
+| Environment | Product | Update feed |
 |---|---|---|
-| 开发 | Electron Lab Dev | 不检查 |
-| 本地测试 | Electron Lab Test | http://127.0.0.1:8787/test/目标架构/ |
-| Beta | Electron Lab Beta | UPDATE_BASE_URL/beta/目标架构/ |
-| 正式 | Electron Lab | UPDATE_BASE_URL/stable/目标架构/ |
+| Development | Electron Lab Dev | Disabled |
+| Local test | Electron Lab Test | `http://127.0.0.1:8787/test/<target>/` |
+| Beta | Electron Lab Beta | `UPDATE_BASE_URL/beta/<target>/` |
+| Stable | Electron Lab | `UPDATE_BASE_URL/stable/<target>/` |
 
-应用名决定 userData、会话存储与单实例锁目录。正式 APP_ID、Windows 发布者、macOS 开发团队、域名、产品名确定后应长期保持一致。Beta 的 APP_ID 会追加 .beta。macOS 本地包使用 ad hoc 签名，Windows 测试包无可信签名。发布前完成[平台验收](verification.md#正式发布前仍需验证)。
+The app name determines the directories for `userData`, session storage, and the single-instance lock. Keep the production `APP_ID`, Windows publisher, macOS developer team, domain, and product name stable. Beta adds `.beta` to the app ID. Local macOS packages use ad hoc signatures. Windows test packages lack a trusted signature. Complete the [platform checks](verification.md#before-release) before release.
 
-## 2. 配置云端
+## 2. Configure cloud services
 
-1. 建立独立私有 OSS Bucket，开启版本控制和访问日志，至少保留最近五个稳定版本及必要的差分文件。CDN 获得私有 Bucket 回源权限。示例应用通过公共 HTTPS 地址下载，未配置用户登录鉴权。
-2. 将自有域名绑定 CDN，配置 CNAME、TLS 证书和强制 HTTPS。使用中国内地节点前完成域名备案。CDN 路径与 OSS 路径保持一致，禁用安装包转码、重写和自动压缩。
-3. 对所有 .yml 文件设置不缓存和错误状态不缓存。EXE、ZIP、DMG、blockmap 使用带版本号的不可变文件名，可缓存一年。开启 Range 回源。发布脚本要求单字节请求得到 206 和准确 Content-Range。
-4. 创建 RAM OIDC 身份提供者，使用 GitHub 的 https://token.actions.githubusercontent.com，受众 sts.aliyuncs.com。角色信任条件限定仓库和 production 环境，主体为 `repo:OWNER/REPO:environment:production`。在 GitHub 环境中仅允许受保护的版本标签。使用 [阿里云官方 Action](https://github.com/aliyun/configure-aliyun-credentials-action) 换取短期 STS。
-5. RAM 角色只允许发布前缀内必要的 oss:GetObject、oss:PutObject，以及对更新清单的 oss:DeleteObject（首次发布失败时撤销）。允许 cdn:RefreshObjectCaches。若采用 KMS 加密，按实际密钥策略授予相应访问权限。不要把长期 AccessKey 写入应用或源码。
+1. Create a dedicated private OSS bucket with versioning and access logs. Keep at least the last five stable releases and required differential update files. Grant the CDN access to the private origin. The sample app downloads over public HTTPS without user authentication.
+2. Connect your domain to the CDN. Configure CNAME, TLS, and HTTPS enforcement. Complete domain registration requirements before using mainland China nodes. Match CDN paths to OSS paths. Disable transcoding, rewriting, and automatic compression for installers.
+3. Disable caching for all `.yml` files and error responses. Use immutable, versioned filenames for EXE, ZIP, DMG, and blockmap files. These can be cached for one year. Enable Range requests to the origin. The publish script expects a single-byte request to return 206 and an accurate `Content-Range`.
+4. Create a RAM OIDC provider with issuer `https://token.actions.githubusercontent.com` and audience `sts.aliyuncs.com`. Restrict role trust to the repository and production environment with subject `repo:OWNER/REPO:environment:production`. Allow only protected version tags in the GitHub environment. Use the [Alibaba Cloud action](https://github.com/aliyun/configure-aliyun-credentials-action) to obtain temporary STS credentials.
+5. Limit the RAM role to required `oss:GetObject` and `oss:PutObject` access under the release prefix. Allow `oss:DeleteObject` only for update manifests so a failed first release can be withdrawn. Allow `cdn:RefreshObjectCaches`. For KMS encryption, grant access according to the key policy. Never embed long-lived AccessKeys in the app or source.
 
-## 3. GitHub 与证书
+## 3. Configure GitHub and signing
 
-在 GitHub 创建 signing 和 production 两个受保护环境，配置 v* 标签保护规则、允许的部署标签和审核人。没有受保护标签时 release 工作流将跳过。只给受信任的私有发布仓库分配硬件签名机器，限制 Runner Group 仅允许调用本仓库受保护的发布工作流，禁止 PR 和任意工作流访问。
+Create protected GitHub environments named `signing` and `production`. Configure `v*` tag protection, permitted deployment tags, and reviewers. The release workflow skips unprotected tags. Assign hardware signing machines only to trusted private release repositories. Restrict the runner group to this repository's protected release workflow. Block pull requests and other workflows from accessing it.
 
-**Repository Variables**
+**Repository variables**
 
-| 名称 | 值 |
+| Name | Value |
 |---|---|
-| APP_ID | 自有反向域名应用 ID，禁止 com.example 前缀 |
-| UPDATE_BASE_URL | 例如 https://updates.your-domain.com/electron-lab |
-| OSS_PREFIX | electron-lab，与 URL 路径一致 |
-| OSS_BUCKET | 专用 Bucket 名称 |
-| OSS_REGION | 例如 oss-cn-hangzhou |
-| ALIYUN_ROLE_ARN | RAM 发布角色 ARN |
-| ALIYUN_OIDC_PROVIDER_ARN | OIDC 提供者 ARN |
-| WINDOWS_PUBLISHER_NAME | 代码签名证书的发布者名称 |
+| APP_ID | Reverse-domain ID you own. The `com.example` prefix is forbidden. |
+| UPDATE_BASE_URL | For example, `https://updates.your-domain.com/electron-lab` |
+| OSS_PREFIX | `electron-lab`, matching the URL path |
+| OSS_BUCKET | Dedicated bucket name |
+| OSS_REGION | For example, `oss-cn-hangzhou` |
+| ALIYUN_ROLE_ARN | RAM release role ARN |
+| ALIYUN_OIDC_PROVIDER_ARN | OIDC provider ARN |
+| WINDOWS_PUBLISHER_NAME | Publisher name on the code signing certificate |
 
-**signing 环境 Secrets**
+**Signing environment secrets and setup**
 
-- MAC_CSC_LINK 为 Developer ID Application 证书和私钥导出的 P12 的 Base64 内容。MAC_CSC_KEY_PASSWORD 为 P12 密码。
-- APPLE_ID、APPLE_APP_SPECIFIC_PASSWORD、APPLE_TEAM_ID 用于公证。macOS 正式构建开启 Hardened Runtime、JIT entitlement、签名、公证和票据装订。流水线校验 codesign、spctl 和 stapler。
-- Windows 使用标签为 self-hosted、Windows、X64、signing 的受控机器。为 Runner 运行身份安装硬件密钥驱动和证书、Windows SDK 的 SignTool、PowerShell 7。配置签名设备的合法授权方式，确保可以非交互签名。流水线检查安装包和主程序的 Authenticode 签名、时间戳、发布者。
-- macOS 首装用 DMG，自动更新用 ZIP。Windows 使用 NSIS EXE。不可遗漏更新清单和生成的 blockmap。参考 [macOS 公证](https://www.electron.build/v26/docs/notarization/) 和 [Windows 签名](https://www.electron.build/v26/docs/features/code-signing/code-signing-win/)。
+- Set `MAC_CSC_LINK` to the Base64-encoded P12 exported with the Developer ID Application certificate and private key. Set `MAC_CSC_KEY_PASSWORD` to the P12 password.
+- Supply `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` for notarization. Production macOS builds enable Hardened Runtime, the JIT entitlement, signing, notarization, and ticket stapling. The pipeline verifies the result with `codesign`, `spctl`, and `stapler`.
+- Use a controlled Windows runner labeled `self-hosted`, `Windows`, `X64`, and `signing`. Install the hardware key driver and certificate, Windows SDK SignTool, and PowerShell 7 for the runner account. Configure authorized noninteractive signing on the device. The pipeline checks Authenticode signatures, timestamps, and publishers for both installer and main executable.
+- Use DMG for a fresh macOS install, ZIP for macOS updates, and NSIS EXE for Windows. Include update manifests and generated blockmaps. See [macOS notarization](https://www.electron.build/v26/docs/notarization/) and [Windows signing](https://www.electron.build/v26/docs/features/code-signing/code-signing-win/).
 
-## 4. 版本与发布
+## 4. Version and publish
 
-[CI](../.github/workflows/ci.yml) 在两种系统上检查源码并运行生产 UI、打包和测试更新下载。[Release](../.github/workflows/release.yml) 对受保护版本标签执行独立的三架构签名矩阵。实际上传前需通过环境保护。仓库第一次发布前，先将源文件和锁文件提交到自己的 GitHub 仓库，设置 main 及标签规则。
+[CI](../.github/workflows/ci.yml) checks source code, tests the production UI, packages the app, and tests update downloads on both operating systems. [Release](../.github/workflows/release.yml) runs a separate signing matrix for three architectures on protected version tags. Uploads require environment approval. Before the first release, commit the source and lockfile to your own GitHub repository and configure rules for main and tags.
 
 ```sh
-# 首次发布 package.json 当前的 1.0.0 时只创建对应标签
+# For the first release, tag the existing package.json version 1.0.0.
 git tag -a v1.0.0 -m "First stable release"
 git push origin main --follow-tags
 
-# 后续补丁版本，从干净的主分支运行
+# For later patches, start on a clean main branch.
 pnpm version patch
 git push origin main --follow-tags
 ```
 
-Beta 独立使用如 `pnpm version 1.1.0-beta.1`，对应清单 beta.yml 和 beta-mac.yml。正式清单 latest.yml 和 latest-mac.yml。tag 必须与 package.json 对齐。发布凭据只在签名或上传步骤可用。
+Version beta releases separately with a command such as `pnpm version 1.1.0-beta.1`. Beta uses `beta.yml` and `beta-mac.yml`. Stable uses `latest.yml` and `latest-mac.yml`. The tag must match package.json. Release credentials are available only during signing or upload.
 
-[发布脚本](../scripts/publish.ts) 先验证本地清单和 SHA-512，再上传版本化文件和 history/版本.yml，拒绝同名不同内容。它会从 CDN 完整下载核对文件和 Range，所有架构都通过之后才切换清单，最后请求刷新并回读。回读失败会尽力恢复之前的清单。多个 OSS 对象无法原子切换，如果流水线中断，需检查三个目录及 OSS 历史版本。发布日志不包含长期密钥。
+The [publish script](../scripts/publish.ts) checks local manifests and SHA-512 hashes before uploading versioned files and `history/<version>.yml`. It rejects conflicting content at an existing name. It downloads full files from the CDN and checks Range requests. Only after all architectures pass does it switch manifests, request a refresh, and read them back. If readback fails, it attempts to restore previous manifests. OSS cannot switch multiple objects atomically. If the pipeline stops midway, inspect all three directories and OSS version history. Release logs exclude long-lived keys.
 
-## 5. 灰度、恢复与观测
+## 5. Roll out, recover, and monitor
 
-正式首次放量默认为 5%，Beta 为 100%。在 Release → Run workflow 选择已经发布的目标标签。输入 action、version 和 percent，版本号不带 v。
+Stable releases start at 5% by default and beta releases at 100%. Under Release → Run workflow, select the published target tag. Enter `action`, `version`, and `percent`. Omit the leading `v` from the version.
 
-- **rollout** 只修改仍在当前清单中的版本。依次使用 5、20、50、100。检查 OSS/CDN 状态码、安装失败反馈、应用日志中的版本变化和更新失败。首版没有远程用户遥测，需要人工判断是否扩量。
-- **restore** 选择上一稳定标签，填其版本号和 100。脚本读取相应历史清单并验证 CDN 文件。已安装新版本的用户不会自动降级，须发布更高修复版本。保留可以直接下载的修复安装包。
-- 若 CDN 回读未及时生效，先核对 OSS 当前及历史清单，手动刷新 CDN，再从其他网络复查。若生产密钥或签名失效，暂停发布并核实证书，不要关闭客户端签名校验。
+- **rollout** changes only the version still listed in the current manifest. Progress through 5%, 20%, 50%, and 100%. Review OSS/CDN status codes, installation failure reports, version changes in app logs, and update failures. The initial release has no remote user telemetry, so decide manually when to expand.
+- **restore** uses the previous stable tag. Enter its version and 100%. The script reads the historical manifest and verifies CDN files. Users who already upgraded will not downgrade automatically. Publish a fix with a higher version and keep a direct download available for the corrected installer.
+- If CDN readback lags, inspect current and historical OSS manifests, refresh the CDN manually, then check from another network. If production credentials or signing fail, pause releases and verify certificates. Keep client signature checks enabled.
 
-[自动更新说明](https://www.electron.build/v26/docs/features/auto-update/) 适用于项目锁定的 builder 26 与 updater 6。SHA-512 校验依赖可信更新清单，正式客户端还依赖 HTTPS、平台代码签名和受控发布权限。迁移到 27/7 前另行评估清单签名、密钥分发及灰度调整后重新签名。
+The [auto-update guide](https://www.electron.build/v26/docs/features/auto-update/) applies to the project's pinned builder 26 and updater 6. SHA-512 verification depends on trusted manifests. Production clients also rely on HTTPS, platform code signing, and restricted release permissions. Before migrating to 27/7, assess manifest signing, key distribution, and re-signing after rollout changes.
