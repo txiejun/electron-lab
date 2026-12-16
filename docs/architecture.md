@@ -16,9 +16,9 @@
 |---|---|---|
 | 2、3 进程与状态 | A 加一后打开 B，B 立即显示最新值。退出应用再启动，核对计数是否保留 | [主进程](../src/main/index.ts)与 [useLive](../src/renderer/src/ui.ts) |
 | 4.1 窗口安全 | 在开发者工具查看 `typeof window.require` 为 `undefined`。构建后运行 E2E，检查自定义协议下的页面和 CSP 报错 | [入口与资源校验](../src/main/services/policy.ts) |
-| 4.2、4.3 通信 | 两个窗口都打开「IPC 通信」。A 点击「请求响应」，仅 A 显示回显。点击「广播计数 +1」，两端数字同时变化。单向通知的横幅取决于系统授权 | [IPC 页面](../src/renderer/src/pages/IPC.tsx) |
+| 4.2、4.3 通信 | 两个窗口都打开「IPC 通信」。A 点击「请求响应」，仅 A 显示回显。点击「广播计数 +1」，两端数字同时变化。展开「如何读懂下方的 IPC 记录？」。日志最新在前，先写入的广播在请求耗时下方 | [IPC 页面](../src/renderer/src/pages/IPC.tsx) |
 | 4.3 参数校验 | 点击「验证参数上限」，4096 个字符可回显，4097 个字符触发 INVALID。在下方筛选 warn，核对日志只记录拒绝的通道 | [输入规则](../src/main/services/policy.ts) |
-| 5.1 生命周期 | 关闭 B 后，托盘唤起主窗口不会恢复 B。启用托盘驻留后关闭 A，用快捷键恢复 A | [窗口和托盘](../src/main/index.ts) |
+| 5.1 生命周期 | 启用托盘驻留，依次关闭 B 和 A，再从托盘显示 A。在「运行日志」筛选「窗口 #」，按窗口编号从下往上读。B 从 close 到 closed，A 拦截 close 并隐藏，恢复后编号不变 | [窗口和托盘](../src/main/index.ts) |
 | 5.2 文件 | 通过首页「打开文件」预览 UTF-8 文本，试选超过 2 MiB 的文本，观察错误提示 | [读取实现](../src/main/services/system.ts)与[临时文件测试](../tests/e2e/file-preview.ts) |
 | 5.3 工作进程 | A 启动任务，B 取消。再模拟异常，观察两端状态，重新启动至完成 | [任务服务](../src/main/services/task.ts) |
 | 6 构建与更新 | 执行 `pnpm build` 和 `pnpm size:check`。开发版关闭更新，双版本测试包可验证下载 | [本地升级演练](../README.md)与[平台验收清单](verification.md) |

@@ -37,11 +37,18 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
     await other.getByLabel('增加计数').click()
     await expect(page.getByTestId('count')).toHaveText('2')
     await page.getByText('IPC 通信').click()
+    await other.getByText('IPC 通信').click()
+    await expect(other.getByText('所有窗口共享计数：2')).toBeVisible()
     await page.getByText('请求响应').click()
     await expect(page.getByText(/主进程返回/)).toBeVisible()
     await page.getByText('广播计数 +1').click()
     await expect(page.getByText('所有窗口共享计数：3')).toBeVisible()
-    await expect(other.getByTestId('count')).toHaveText('3')
+    await expect(other.getByText('所有窗口共享计数：3')).toBeVisible()
+    await expect(other.getByText(/主进程返回/)).toHaveCount(0)
+    await page.getByText('如何读懂下方的 IPC 记录？').click()
+    await expect(page.getByText(/记录按最新在前排列/)).toBeVisible()
+    await page.getByText('如何读懂下方的 IPC 记录？').click()
+    await expect(page.locator('pre')).toContainText(/counter:increment[^\n]*\n[^\n]*counter:changed/)
     await page.screenshot({ path: 'reports/ipc.png' })
     await page.getByText('验证参数上限').click()
     await expect(page.getByText(/4096 字符回显成功，4097 字符返回 INVALID/)).toBeVisible()
@@ -61,7 +68,7 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
 
     await Promise.all([page, other].map((win) => win.evaluate(() => window.desktop.counter.increment())))
     await expect(page.getByText('所有窗口共享计数：5')).toBeVisible()
-    await expect(other.getByTestId('count')).toHaveText('5')
+    await expect(other.getByText('所有窗口共享计数：5')).toBeVisible()
     await other.getByText('后台任务').click()
     await page.getByText('后台任务').click()
     await page.getByText('启动任务').click()
@@ -73,7 +80,10 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
     await page.getByText('模拟异常').click()
     await page.evaluate((id) => window.desktop.task.cancel(id), firstId)
     await expect(other.getByTestId('task')).toHaveText('工作进程异常退出')
-    await other.close()
+    const auxiliary = await app.browserWindow(other)
+    const closed = other.waitForEvent('close')
+    await auxiliary.evaluate((window) => window.close())
+    await closed
     await expect(page.getByTestId('task')).toHaveText('工作进程异常退出')
     await page.getByText('启动任务').click()
     await expect(page.getByTestId('task')).toHaveText('已完成', { timeout: 12000 })
@@ -97,6 +107,15 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
     expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())).toBe(
       false
     )
+    if (!executablePath) {
+      const events = await page.evaluate(async () =>
+        (await window.desktop.logs.list()).map((line) => line.text)
+      )
+      const timeline = events.filter((text) => text.includes('窗口 #')).join('\n')
+      expect(timeline).toMatch(/辅助窗口 #(\d+) close .*\n(?:.*\n)*?辅助窗口 #\1 closed /)
+      expect(timeline).toMatch(/主窗口 #(\d+) close .*\n主窗口 #\1 保留窗口并隐藏至托盘/)
+      expect(timeline).not.toMatch(/主窗口 #\d+ closed /)
+    }
     expect(errors).toEqual([])
   } finally {
     await app.evaluate(({ app }) => app.quit()).catch(() => {})

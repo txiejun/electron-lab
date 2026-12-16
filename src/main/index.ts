@@ -208,6 +208,11 @@ function start() {
       }
     })
     windows.add(w)
+    // Capture the ID before closed, when the native window is no longer available.
+    const label = (primary ? '主窗口' : '辅助窗口') + ' #' + w.id
+    log.write(label + ' 创建')
+    w.on('show', () => log.write(label + ' show · 显示'))
+    w.on('hide', () => log.write(label + ' hide · 隐藏'))
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     w.webContents.on('will-navigate', (e, url) => {
       if (!trusted(url, entry)) e.preventDefault()
@@ -217,10 +222,12 @@ function start() {
       exit = 'system-shutdown'
     })
     w.on('close', (event) => {
+      log.write(label + ' close · 请求关闭')
       if (!primary) return
       store.set('bounds', w.getNormalBounds())
       if (shouldHide(exit, prefs.tray)) {
         event.preventDefault()
+        log.write(label + ' 保留窗口并隐藏至托盘')
         w.hide()
       } else if (exit === 'running') {
         event.preventDefault()
@@ -229,7 +236,7 @@ function start() {
     })
     w.on('closed', () => {
       windows.delete(w)
-      log.write('窗口关闭')
+      log.write(label + ' closed · 已销毁')
     })
     let failures = 0
     w.webContents.on('render-process-gone', async (_e, details) => {
@@ -248,7 +255,6 @@ function start() {
       quit()
     })
     void w.loadURL(entry)
-    log.write('窗口创建')
     return w
   }
   function quit() {
