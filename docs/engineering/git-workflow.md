@@ -18,7 +18,17 @@ If local commits are ahead of `origin/main`, they stay on the original branch. C
 
 Use short, lowercase English names with hyphens. An issue number may precede the description, as in `fix/42-tray-icon`. Preserve a requested name that follows this convention. Omit tool prefixes such as `codex/`.
 
-Use `main` for integration. Choose a prefix that describes the work, such as `feature/`, `fix/`, `hotfix/`, `refactor/`, `docs/`, `test/`, or `chore/`. Use `release/1.2.0` for stabilization only when requested.
+| Branch                        | Purpose                                               |
+| ----------------------------- | ----------------------------------------------------- |
+| `main`                        | Long-lived integration branch                         |
+| `feature/system-notification` | New or expanded functionality                         |
+| `fix/tray-icon`               | Defect in normal development                          |
+| `hotfix/update-crash`         | Urgent fix for an affected release                    |
+| `refactor/ipc-service`        | Internal restructuring with unchanged behavior        |
+| `docs/development-guide`      | Documentation                                         |
+| `test/window-restore`         | Test coverage                                         |
+| `chore/update-dependencies`   | Maintenance                                           |
+| `release/1.2.0`               | Optional stabilization work when explicitly requested |
 
 For a hotfix, verify which version is affected. Branch from the relevant release tag or maintenance line if `main` contains unrelated unreleased changes. Bring the verified fix back to `main` where applicable.
 
@@ -26,9 +36,28 @@ For a hotfix, verify which version is affected. Branch from the relevant release
 
 Follow Conventional Commits. Write the subject in English as `type(scope): summary` or `type: summary`. Use a lowercase type, an optional scope naming the affected module, and a short imperative summary without a trailing period. Keep each commit focused on one purpose.
 
-Common types include `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and `revert`. For example, `fix(tray): restore the main window on activation`.
+| Type       | Example                                                 |
+| ---------- | ------------------------------------------------------- |
+| `feat`     | `feat(notification): show native desktop notifications` |
+| `fix`      | `fix(tray): restore the main window on activation`      |
+| `docs`     | `docs: explain local development`                       |
+| `style`    | `style(renderer): format JSX with Prettier`             |
+| `refactor` | `refactor(ipc): extract sender validation`              |
+| `perf`     | `perf(renderer): lazy-load the settings page`           |
+| `test`     | `test(updater): cover interrupted downloads`            |
+| `build`    | `build(mac): include tray icons in the app bundle`      |
+| `ci`       | `ci: run desktop tests on Windows`                      |
+| `chore`    | `chore: refresh editor settings`                        |
+| `revert`   | `revert(tray): restore the previous close behavior`     |
 
-Use the body to explain motivation, impact, or compatibility. Include an issue reference when available. For a revert, identify the reverted commit and explain why. For a breaking change, add `!` before the colon and a `BREAKING CHANGE:` footer describing the migration.
+Use the body to explain motivation, impact, or compatibility. Include an issue reference when available. For a revert, identify the reverted commit and explain why. For a breaking change, add `!` before the colon and a `BREAKING CHANGE:` footer describing the migration. This hypothetical example changes an IPC method.
+
+```text
+feat(ipc)!: rename the counter subscription method
+
+BREAKING CHANGE: Replace window.desktop.counter.onChange with
+window.desktop.counter.subscribe and keep calling the returned cleanup function.
+```
 
 ## Review and merge
 
