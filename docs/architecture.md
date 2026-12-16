@@ -1,5 +1,7 @@
 # 架构与 IPC
 
+[查看多进程架构图](images/electron-architecture.png)
+
 ## 从加号开始读
 
 1. [首页](../src/renderer/src/App.tsx) 调用 window.desktop.counter.increment()。React 通过 useLive 先订阅事件再读取初值，避免较晚的首次查询覆盖新事件。
@@ -10,7 +12,7 @@
 
 ## 章节实验对照表
 
-运行 `pnpm dev`，打开两个窗口。A 和 B 分别代表主窗口和新建窗口。
+运行 `pnpm dev`，各实验可独立操作，A 代表主窗口，B 代表从首页新建的窗口。
 
 | 文章章节 | 操作与观察 | 实现或验证入口 |
 |---|---|---|
@@ -20,10 +22,8 @@
 | 4.3 参数校验 | 点击「验证参数上限」，4096 个字符可回显，4097 个字符触发 INVALID。在下方筛选 warn，核对日志只记录拒绝的通道 | [输入规则](../src/main/services/policy.ts) |
 | 5.1 生命周期 | 启用托盘驻留，依次关闭 B 和 A，再从托盘显示 A。在「运行日志」筛选「窗口 #」，按窗口编号从下往上读。B 从 close 到 closed，A 拦截 close 并隐藏，恢复后编号不变 | [窗口和托盘](../src/main/index.ts) |
 | 5.2 文件 | 通过首页「打开文件」预览 UTF-8 文本，试选超过 2 MiB 的文本，观察错误提示 | [读取实现](../src/main/services/system.ts)与[临时文件测试](../tests/e2e/file-preview.ts) |
-| 5.3 工作进程 | A 启动任务，B 取消。再模拟异常，观察两端状态，重新启动至完成 | [任务服务](../src/main/services/task.ts) |
-| 6 构建与更新 | 执行 `pnpm build` 和 `pnpm size:check`。开发版关闭更新，双版本测试包可验证下载 | [本地升级演练](../README.md)与[平台验收清单](verification.md) |
-
-第 2 章的事件循环融合属于 Electron 内部机制。原生扩展和 AI Agent 仅用于说明技术选型，示例不需要额外的原生工具链或模型凭据。
+| 5.3 工作进程 | 在「后台任务」中，A 启动任务，B 取消。再模拟异常，观察两端状态，重新启动至完成 | [任务服务](../src/main/services/task.ts) |
+| 6 构建与更新 | 执行 `pnpm build` 和 `pnpm size:check`。开发版关闭更新，双版本测试包可验证下载 | [本地升级演练](../README.md#本地升级演练)与[平台验收清单](verification.md) |
 
 ## 构建边界
 
@@ -35,13 +35,8 @@
 
 ## 常见问题
 
-- 关窗后依旧运行，检查“设置 → 关闭主窗口时隐藏至托盘”。
-- 提示无法注册快捷键，退出其他实例或关闭其他应用的冲突快捷键。
-- 开发时页面空白，先检查 out/preload/index.cjs 是否存在及控制台 CSP 错误。不要关闭 sandbox 来绕过问题。
-- Windows 通知依赖开始菜单快捷方式和应用身份，在安装版上核对。macOS 需允许系统通知。
-- 测试更新失败，检查服务是否使用 --next、端口是否被占用、清单名及架构是否相同。下载失败后可重试，差分由更新器按条件决定。
-- 配置归档保存在对应 userData 下的 config.json.previous。升级前一份配置会在版本变化时保留。恢复时先退出应用，备份当前配置，再恢复兼容版本的数据。
-
-## 延伸阅读
-
-[Electron 安全指南](https://www.electronjs.org/docs/latest/tutorial/security) · [electron-vite 依赖处理](https://electron-vite.org/guide/dependency-handling) · [Ant Design 按需引入](https://ant.design/docs/react/getting-started/) · [Cherry Studio](https://github.com/CherryHQ/cherry-studio) · [VS Code](https://github.com/microsoft/vscode)
+- **通知没有横幅**。macOS 在「系统设置 → 通知 → Electron Lab Dev」允许通知并开启横幅，检查专注模式。[开发版](../scripts/mac-dev.ts)使用独立签名副本，与安装版分别授权。「系统已接收通知」仅表示请求已送达系统。Windows 在安装版核对开始菜单快捷方式和应用身份。
+- **快捷键冲突**。开发版和测试版只能有一个注册同一快捷键。退出冲突的实例或应用，在「设置」中重新启用快捷键。
+- **页面空白**。检查 `out/preload/index.cjs` 和控制台 CSP 错误，保持沙箱开启。
+- **更新失败**。确认服务带有 `--next`、端口 8787 可用，核对清单名与架构。下载失败后可重试。
+- **恢复配置**。版本变化时，旧配置保存在对应 `userData` 下的 `config.json.previous`。先退出应用并备份当前配置，再恢复兼容版本的数据。

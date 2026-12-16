@@ -2,7 +2,7 @@
 
 ## 1. 先在本地验证
 
-按 [README](../README.md) 构建测试包。不要直接调用 electron-builder，应用 ID、渠道、版本、更新地址及签名要求由 [构建脚本](../scripts/build-release.ts) 和 [环境配置](../config/release.ts) 注入。每次打包都会重建该渠道和架构的输出目录。--next 使用独立目录。不要将需要保留的资料放在这些目录中。
+按 [本地升级演练](../README.md#本地升级演练) 构建测试包。不要直接调用 electron-builder，应用 ID、渠道、版本、更新地址及签名要求由 [构建脚本](../scripts/build-release.ts) 和 [环境配置](../config/release.ts) 注入。每次打包都会重建该渠道和架构的输出目录。`--next` 使用独立目录。不要将需要保留的资料放在这些目录中。
 
 | 环境 | 产品名 | 更新源 |
 |---|---|---|
@@ -11,7 +11,7 @@
 | Beta | Electron Lab Beta | UPDATE_BASE_URL/beta/目标架构/ |
 | 正式 | Electron Lab | UPDATE_BASE_URL/stable/目标架构/ |
 
-应用名决定 userData、会话存储与单实例锁目录。正式 APP_ID、Windows 发布者、macOS 开发团队、域名、产品名确定后应长期保持一致。Beta 的 APP_ID 会追加 .beta。
+应用名决定 userData、会话存储与单实例锁目录。正式 APP_ID、Windows 发布者、macOS 开发团队、域名、产品名确定后应长期保持一致。Beta 的 APP_ID 会追加 .beta。macOS 本地包使用 ad hoc 签名，Windows 测试包无可信签名。发布前完成[平台验收](verification.md#正式发布前仍需验证)。
 
 ## 2. 配置云端
 
@@ -42,7 +42,7 @@
 
 - MAC_CSC_LINK 为 Developer ID Application 证书和私钥导出的 P12 的 Base64 内容。MAC_CSC_KEY_PASSWORD 为 P12 密码。
 - APPLE_ID、APPLE_APP_SPECIFIC_PASSWORD、APPLE_TEAM_ID 用于公证。macOS 正式构建开启 Hardened Runtime、JIT entitlement、签名、公证和票据装订。流水线校验 codesign、spctl 和 stapler。
-- Windows 使用标签为 self-hosted、Windows、X64、signing 的受控机器。为 Runner 运行身份安装硬件密钥驱动和证书、Windows SDK 的 SignTool、PowerShell 7。配置签名设备的合法授权方式，确保可以非交互签名。流水线检查安装包和主程序的 Authenticode 签名、时间戳、发布者。测试包不具备生产信任。
+- Windows 使用标签为 self-hosted、Windows、X64、signing 的受控机器。为 Runner 运行身份安装硬件密钥驱动和证书、Windows SDK 的 SignTool、PowerShell 7。配置签名设备的合法授权方式，确保可以非交互签名。流水线检查安装包和主程序的 Authenticode 签名、时间戳、发布者。
 - macOS 首装用 DMG，自动更新用 ZIP。Windows 使用 NSIS EXE。不可遗漏更新清单和生成的 blockmap。参考 [macOS 公证](https://www.electron.build/v26/docs/notarization/) 和 [Windows 签名](https://www.electron.build/v26/docs/features/code-signing/code-signing-win/)。
 
 ## 4. 版本与发布
