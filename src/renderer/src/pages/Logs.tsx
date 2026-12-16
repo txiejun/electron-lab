@@ -1,3 +1,4 @@
+// Show recent activity, including IPC failures without a direction arrow.
 import { useState, useEffect } from 'react'
 import { Card, Input, Button, Flex, Select } from 'antd'
 import { api, useAction } from '../ui'
@@ -39,7 +40,8 @@ export default function Logs({ ipc = false }: { ipc?: boolean }) {
         {lines
           .filter(
             (l) =>
-              (!ipc || l.text.includes('→')) &&
+              (!ipc ||
+                /^(Renderer → Main|Main → Renderer|拒绝请求 |调用失败 |system:notify )/.test(l.text)) &&
               (level === 'all' || l.level === level) &&
               l.text.toLowerCase().includes(query.toLowerCase())
           )

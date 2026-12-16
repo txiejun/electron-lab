@@ -1,3 +1,4 @@
+// Desktop actions and user-selected text preview.
 import { useState, useEffect } from 'react'
 import { Card, Button, Input, Flex } from 'antd'
 import { api, useAction } from '../ui'
@@ -50,7 +51,7 @@ export default function Desktop({ request }: { request: number }) {
             </pre>
           </>
         ) : (
-          '支持 UTF-8 编码的 TXT、MD、CSV、JSON 和 LOG，最大 2 MB。'
+          '支持 UTF-8 编码的 TXT、MD、CSV、JSON 和 LOG，最大 2 MiB。'
         )}
       </Card>
     </>

@@ -1,3 +1,4 @@
+// Bootstrap Electron and coordinate windows, desktop services and IPC.
 import {
   app,
   BrowserWindow,
@@ -348,7 +349,7 @@ function start() {
           code: 'FAILED',
           message:
             channel === 'system:file'
-              ? '请选取 2 MB 以内的 UTF-8 文本文件'
+              ? '请选取 2 MiB 以内的 UTF-8 文本文件'
               : '操作失败，请检查系统权限或运行日志'
         }
       }

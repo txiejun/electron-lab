@@ -1,11 +1,32 @@
+// Compare request replies, shared broadcasts and main-process input validation.
 import { useState } from 'react'
 import { Card, Input, Button, Flex } from 'antd'
-import { api, useAction } from '../ui'
+import { api, useAction, useLive } from '../ui'
 import Logs from './Logs'
+
 export default function IPC() {
-  const [text, set] = useState('Hello, Electron!'),
-    [reply, result] = useState('')
+  const [text, set] = useState('Hello, Electron!')
+  const [reply, result] = useState<string>()
+  const [validation, report] = useState('')
+  const count = useLive(api.counter.get, api.counter.onChange)
   const run = useAction()
+
+  async function checkLimit() {
+    const sample = 'a'.repeat(4096)
+    report('')
+    if ((await api.echo(sample)) !== sample) {
+      report('4096 字符回显不一致')
+      return
+    }
+    try {
+      await api.echo(sample + 'a')
+      report('异常：4097 字符也被接受')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '请求失败'
+      report('4096 字符回显成功，4097 字符返回 ' + message)
+    }
+  }
+
   return (
     <>
       <Card title="进程通信">
@@ -20,7 +41,12 @@ export default function IPC() {
             </Button>
             <Button onClick={() => run(api.counter.increment)}>广播计数 +1</Button>
           </Flex>
-          {reply && <div>主进程返回　{reply}</div>}
+          <div>所有窗口共享计数：{count ?? '–'}</div>
+          {reply !== undefined && <div>主进程返回（仅本窗口）　{reply || '空字符串'}</div>}
+          <Flex gap={10} align="center" wrap>
+            <Button onClick={() => run(checkLimit)}>验证参数上限</Button>
+            <span role="status">{validation || '使用固定样本测试 ipc:echo 的 4096 字符限制'}</span>
+          </Flex>
         </Flex>
       </Card>
       <Logs ipc />
