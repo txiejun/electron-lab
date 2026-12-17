@@ -1,4 +1,4 @@
-// Desktop actions and user-selected text preview.
+// 提供桌面操作和本地文本文件预览。
 import { useState, useEffect } from 'react'
 import { Card, Button, Input, Flex } from 'antd'
 import { api, useAction } from '../ui'

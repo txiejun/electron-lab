@@ -1,3 +1,4 @@
+// 记录主进程日志，轮转文件并推送最近的记录。
 import log from 'electron-log/main'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import type { RecordLine } from '../../shared/contracts'

@@ -6,9 +6,9 @@
 
 ## Follow a click on the plus button
 
-1. The [home page](../src/renderer/src/App.tsx) calls `window.desktop.counter.increment()`. React uses `useLive` to subscribe before fetching the initial value so a late response cannot overwrite a newer event.
+1. The [home page](../src/renderer/src/pages/Home.tsx) calls `window.desktop.counter.increment()`. React uses `useLive` to subscribe before fetching the initial value so a late response cannot overwrite a newer event.
 2. [Preload](../src/preload/index.ts) exposes specific methods through `contextBridge` and forwards the call to `counter:increment`. Requests return promises. Each subscription returns a cleanup function that removes only its own listener.
-3. The [main process](../src/main/index.ts) registers one set of handlers at startup. It checks the window, main frame, origin, and [arguments with Zod](../src/main/services/policy.ts). It calls `change` to persist the count, update the tray, and broadcast `counter:changed`.
+3. The [main process](../src/main/index.ts) registers one set of handlers at startup. [IPC validation](../src/main/ipc.ts) checks the window, main frame, origin, and [arguments with Zod](../src/main/services/policy.ts). The counter handler calls `change` to persist the count, update the tray, and broadcast `counter:changed`.
 4. [Shared contracts](../src/shared/contracts.ts) define requests, return types, and event payloads. The renderer cannot choose arbitrary IPC channels. Failed requests return a safe error code and a message in Chinese.
 5. The tray calls the same `change` function. A worker sends progress to its parent process. The main process forwards only messages for the current task and ignores stale ones. Starting a task returns the ID required to cancel it.
 
@@ -22,7 +22,7 @@ Run `pnpm dev`. Try the labs in any order. A is the main window and B is a secon
 | 4.1 Window security | In DevTools, verify that `typeof window.require` returns `undefined`. Run E2E tests after building to check for page and CSP errors under the custom protocol. | [Entry and resource checks](../src/main/services/policy.ts) |
 | 4.2–4.3 Messaging | Open IPC 通信 in both windows. Click 请求响应 in A. Only A receives the echo. Click 广播计数 +1 and both counts change. Expand 如何读懂下方的 IPC 记录？ The newest entries appear first, so the earlier broadcast appears below the request duration. | [IPC page](../src/renderer/src/pages/IPC.tsx) |
 | 4.3 Input validation | Click 验证参数上限. A 4,096-character input echoes back, while 4,097 characters trigger `INVALID`. Filter by `warn` below and check that only the rejected channel is logged. | [Input rules](../src/main/services/policy.ts) |
-| 5.1 Lifecycle | Enable close-to-tray, close B and then A, and restore A from the tray. In 运行日志, filter by `窗口 #` and read each window's events from bottom to top. B goes from `close` to `closed`. A intercepts `close`, hides, and keeps its ID when restored. | [Windows and tray](../src/main/index.ts) |
+| 5.1 Lifecycle | Enable close-to-tray, close B and then A, and restore A from the tray. In 运行日志, filter by `窗口 #` and read each window's events from bottom to top. B goes from `close` to `closed`. A intercepts `close`, hides, and keeps its ID when restored. | [Windows](../src/main/windows.ts) and [tray](../src/main/tray.ts) |
 | 5.2 Files | Choose 打开文件 on the home page to preview UTF-8 text. Try a text file larger than 2 MiB and check the error. | [File reader](../src/main/services/system.ts) and [temporary file tests](../tests/e2e/file-preview.ts) |
 | 5.3 Worker | In 后台任务, start a task in A and cancel it in B. Simulate a failure, compare both windows, then restart the task and let it finish. | [Task service](../src/main/services/task.ts) |
 | 6 Builds and updates | Run `pnpm build` and `pnpm size:check`. Development builds disable updates. Use two packaged versions to verify downloads. | [Local update test](../README.md#test-a-local-update) and [platform checklist](verification.md) |

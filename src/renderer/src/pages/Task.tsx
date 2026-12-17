@@ -1,3 +1,4 @@
+// 展示后台任务进度，支持取消和模拟失败。
 import { Card, Button, Flex, Progress } from 'antd'
 import { api, useAction, useLive } from '../ui'
 const labels = {

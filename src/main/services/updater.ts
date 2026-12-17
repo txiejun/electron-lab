@@ -1,3 +1,4 @@
+// 管理更新检查、下载、取消和安装状态。
 import type { Update } from '../../shared/contracts'
 import type { AppUpdater } from 'electron-updater'
 export function updates(
@@ -47,6 +48,7 @@ export function updates(
       })
   })
   function once(run: () => Promise<void>) {
+    // 多个窗口同时操作时复用进行中的请求，避免重复检查或下载。
     if (active) return active
     aborted = false
     active = run()

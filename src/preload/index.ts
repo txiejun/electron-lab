@@ -1,3 +1,4 @@
+// 通过上下文桥向页面暴露限定的桌面操作和事件订阅。
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { Requests, Events, Reply } from '../shared/contracts'
 function call<K extends keyof Requests>(channel: K) {
@@ -9,6 +10,7 @@ function call<K extends keyof Requests>(channel: K) {
 }
 function on<K extends keyof Events>(channel: K) {
   return (cb: (value: Events[K]) => void) => {
+    // 只向页面传递业务数据，不暴露 Electron 事件对象。
     const listener = (_: IpcRendererEvent, value: Events[K]) => cb(value)
     ipcRenderer.on(channel, listener)
     return () => {

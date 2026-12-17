@@ -1,3 +1,4 @@
+// 在独立进程中模拟计算任务并定期上报进度。
 import { pbkdf2Sync } from 'node:crypto'
 let progress = 0
 process.parentPort.on('message', ({ data }) => {

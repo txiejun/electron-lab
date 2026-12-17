@@ -1,3 +1,4 @@
+// 定义进程间共享的数据类型、请求和事件契约。
 export type Settings = {
   theme: 'system' | 'light' | 'dark'
   compact: boolean

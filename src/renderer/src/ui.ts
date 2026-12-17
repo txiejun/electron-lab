@@ -1,3 +1,4 @@
+// 封装桌面状态订阅和异步操作提示。
 import { useEffect, useState } from 'react'
 import { App } from 'antd'
 export const api = window.desktop
@@ -5,6 +6,7 @@ export function useLive<T>(get: () => Promise<T>, subscribe: (cb: (s: T) => void
   const [value, set] = useState<T>()
   useEffect(() => {
     let current = true
+    // 先订阅再读取初值，收到事件后忽略迟到的初值。
     const off = subscribe((v) => {
       current = false
       set(v)

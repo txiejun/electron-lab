@@ -1,3 +1,4 @@
+// 管理后台任务的启动、进度、取消和异常退出。
 import { utilityProcess } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -11,6 +12,7 @@ export function tasks(emit: (state: Task) => void) {
   }
   function stop(status: Task['status']) {
     const current = child
+    // 先解除关联，避免主动结束触发的退出事件被误判为异常。
     child = undefined
     current?.kill()
     set({ ...state, status })
