@@ -1,4 +1,6 @@
-// 管理更新检查、下载、取消和安装状态。
+/**
+ * 管理更新检查、下载、取消和安装状态。
+ */
 import type { Update } from '../../shared/contracts'
 import type { AppUpdater } from 'electron-updater'
 export function updates(

@@ -1,4 +1,6 @@
-// 管理后台任务的启动、进度、取消和异常退出。
+/**
+ * 管理后台任务的启动、进度、取消和异常退出。
+ */
 import { utilityProcess } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'

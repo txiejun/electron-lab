@@ -1,4 +1,6 @@
-// 定义 IPC 参数、可信页面、资源路径和窗口关闭规则。
+/**
+ * 定义 IPC 参数、可信页面、资源路径和窗口关闭规则。
+ */
 import { z } from 'zod'
 import type { Requests } from '../../shared/contracts'
 export const settings = z.strictObject({

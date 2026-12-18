@@ -1,4 +1,6 @@
-// 展示运行环境、跨窗口计数器和常用桌面操作。
+/**
+ * 展示运行环境、跨窗口计数器和常用桌面操作。
+ */
 import { Button, Card } from 'antd'
 import {
   PlusOutlined,

@@ -1,4 +1,6 @@
-// 创建受限窗口，处理位置恢复、关闭到托盘和渲染进程崩溃。
+/**
+ * 创建受限窗口，处理位置恢复、关闭到托盘和渲染进程崩溃。
+ */
 import { BrowserWindow, dialog, nativeTheme, screen } from 'electron'
 import { join } from 'node:path'
 import { trusted, shouldHide, type Exit } from './services/policy'

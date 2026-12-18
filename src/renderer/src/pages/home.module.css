@@ -1,4 +1,6 @@
-/* 首页横幅、版本卡片、计数器和快捷操作布局。 */
+/**
+ * 首页横幅、版本卡片、计数器和快捷操作布局。
+ */
 .hero {
   background: var(--hero);
   position: relative;

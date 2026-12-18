@@ -1,4 +1,6 @@
-// 展示更新状态并提供检查、下载和安装操作。
+/**
+ * 展示更新状态并提供检查、下载和安装操作。
+ */
 import { useState, useEffect } from 'react'
 import { Card, Button, Flex, Progress, Modal, Alert } from 'antd'
 import { api, useAction, useLive } from '../ui'

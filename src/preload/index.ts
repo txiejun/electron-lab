@@ -1,4 +1,6 @@
-// 通过上下文桥向页面暴露限定的桌面操作和事件订阅。
+/**
+ * 通过上下文桥向页面暴露限定的桌面操作和事件订阅。
+ */
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { Requests, Events, Reply } from '../shared/contracts'
 function call<K extends keyof Requests>(channel: K) {

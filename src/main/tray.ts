@@ -1,4 +1,6 @@
-// 创建系统托盘，按最新计数刷新菜单，并将操作交给主进程处理。
+/**
+ * 创建系统托盘，按最新计数刷新菜单，并将操作交给主进程处理。
+ */
 import { app, Menu, Tray, nativeImage } from 'electron'
 import { join } from 'node:path'
 

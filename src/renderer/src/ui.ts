@@ -1,4 +1,6 @@
-// 封装桌面状态订阅和异步操作提示。
+/**
+ * 封装桌面状态订阅和异步操作提示。
+ */
 import { useEffect, useState } from 'react'
 import { App } from 'antd'
 export const api = window.desktop

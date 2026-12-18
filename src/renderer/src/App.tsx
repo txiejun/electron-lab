@@ -1,4 +1,6 @@
-// 挂载应用，管理主题、页面导航和加载失败时的恢复入口。
+/**
+ * 挂载应用，管理主题、页面导航和加载失败时的恢复入口。
+ */
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ConfigProvider, App, theme, Button, Spin, Alert, Tooltip } from 'antd'

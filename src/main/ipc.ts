@@ -1,4 +1,6 @@
-// 统一校验 IPC 来源和参数，将处理异常转换为可公开的错误信息。
+/**
+ * 统一校验 IPC 来源和参数，将处理异常转换为可公开的错误信息。
+ */
 import { ipcMain, Notification, type BrowserWindow } from 'electron'
 import { schemas, notify, trusted } from './services/policy'
 import type { Requests } from '../shared/contracts'

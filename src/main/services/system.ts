@@ -1,4 +1,6 @@
-// 通过系统对话框读取用户选择的 UTF-8 文本文件。
+/**
+ * 通过系统对话框读取用户选择的 UTF-8 文本文件。
+ */
 import { dialog } from 'electron'
 import { open } from 'node:fs/promises'
 import { basename, extname } from 'node:path'

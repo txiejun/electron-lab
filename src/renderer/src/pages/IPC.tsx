@@ -1,4 +1,6 @@
-// 对比请求响应、跨窗口广播和参数校验结果。
+/**
+ * 对比请求响应、跨窗口广播和参数校验结果。
+ */
 import { useState } from 'react'
 import { Card, Input, Button, Flex } from 'antd'
 import { api, useAction, useLive } from '../ui'

@@ -1,4 +1,6 @@
-// 编辑主题、托盘和全局快捷键设置。
+/**
+ * 编辑主题、托盘和全局快捷键设置。
+ */
 import { Card, Switch, Radio, Form } from 'antd'
 import { api, useAction } from '../ui'
 import type { Info, Settings as Prefs } from '../../../shared/contracts'

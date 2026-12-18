@@ -1,4 +1,6 @@
-// 提供应用内静态资源，并限制页面权限和可加载的内容。
+/**
+ * 提供应用内静态资源，并限制页面权限和可加载的内容。
+ */
 import { protocol, session } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
