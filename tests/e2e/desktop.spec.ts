@@ -111,6 +111,12 @@ test('真实窗口、沙箱、IPC、主题、后台进程和更新', async () =>
       const events = await page.evaluate(async () =>
         (await window.desktop.logs.list()).map((line) => line.text)
       )
+      const startup = events.filter((text) => text.startsWith('[启动]'))
+      expect(startup.slice(0, 8).map((text) => text.split(' ')[1])).toEqual(
+        Array.from({ length: 8 }, (_, i) => `${i + 1}/8`)
+      )
+      expect(startup[8]).toMatch(/主进程初始化完成 · \+\d+ ms/)
+      expect(startup[9]).toMatch(/主窗口页面加载完成 · \+\d+ ms/)
       const timeline = events.filter((text) => text.includes('窗口 #')).join('\n')
       expect(timeline).toMatch(/辅助窗口 #(\d+) close .*\n(?:.*\n)*?辅助窗口 #\1 closed /)
       expect(timeline).toMatch(/主窗口 #(\d+) close .*\n主窗口 #\1 保留窗口并隐藏至托盘/)

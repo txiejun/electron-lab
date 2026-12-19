@@ -6,11 +6,11 @@
 
 ## 主进程启动顺序
 
-从 [main()](../src/main/index.ts) 按顺序阅读八个阶段。
+从 [main()](../src/main/index.ts) 按顺序阅读八个阶段。在运行日志中筛选 `[启动]`，查看各阶段、主进程初始化完成和主窗口页面首次加载完成的时间。毫秒数从进入 main() 开始累计。
 
-1. [设置应用身份和用户目录](../src/main/profile.ts)，声明协议特权，获取单实例锁。
+1. [设置应用身份和用户目录](../src/main/profile.ts)，声明协议特权，获取单实例锁后建立窗口广播并启动日志记录。
 2. 等待 Electron 就绪，再[注册资源处理器和权限策略](../src/main/protocol.ts)。
-3. [恢复配置](../src/main/services/store.ts)，建立窗口广播并启动日志记录。
+3. [恢复配置](../src/main/services/store.ts)并记录版本变化。
 4. 初始化[退出状态](../src/main/lifecycle.ts)，连接[后台任务和更新服务](../src/main/background.ts)。
 5. 准备窗口操作、[偏好设置](../src/main/services/preferences.ts)和[计数服务](../src/main/services/counter.ts)。
 6. 注册 [IPC 请求处理器](../src/main/handlers.ts)，创建托盘并显示已保存的计数。

@@ -6,11 +6,11 @@
 
 ## Main process startup
 
-Follow the eight stages in [main()](../src/main/index.ts).
+Follow the eight stages in [main()](../src/main/index.ts). Filter 运行日志 by `[启动]` to see each stage, completion of main process initialization, and the first main window page load. Times are cumulative milliseconds since entering main().
 
-1. [Set the app identity and profile directory](../src/main/profile.ts), declare scheme privileges, and acquire the single-instance lock.
+1. [Set the app identity and profile directory](../src/main/profile.ts), declare scheme privileges, and acquire the single-instance lock. Then set up window broadcasts and start logging.
 2. Wait for Electron to become ready before [registering resource and permission handlers](../src/main/protocol.ts).
-3. [Restore saved state](../src/main/services/store.ts), set up window broadcasts, and start logging.
+3. [Restore saved state](../src/main/services/store.ts) and log any version change.
 4. Initialize [exit state](../src/main/lifecycle.ts) and connect [background tasks and updates](../src/main/background.ts).
 5. Prepare window controls, [preferences](../src/main/services/preferences.ts), and the [counter](../src/main/services/counter.ts).
 6. Register [IPC request handlers](../src/main/handlers.ts), create the tray, and display the saved count.
