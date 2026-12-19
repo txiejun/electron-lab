@@ -5,8 +5,8 @@ import { resolve } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { macDevExecutable } from './scripts/mac-dev'
 
-const common = { minify: true, sourcemap: false }
-const config = defineConfig({
+// 开发时保留局部变量名，让调试器可以按 TypeScript 源码中的名称取值。
+const createConfig = (common: { minify: boolean; sourcemap: boolean }) => defineConfig({
   main: {
     build: {
       ...common,
@@ -75,5 +75,6 @@ const config = defineConfig({
 export default defineConfig(({ command }) => {
   if (command === 'serve' && process.platform === 'darwin' && !process.env.ELECTRON_EXEC_PATH)
     process.env.ELECTRON_EXEC_PATH = macDevExecutable()
-  return config
+  const dev = command === 'serve'
+  return createConfig({ minify: !dev, sourcemap: dev })
 })
