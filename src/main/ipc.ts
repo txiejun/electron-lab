@@ -6,7 +6,7 @@ import { schemas, notify, trusted } from './services/policy'
 import type { Requests } from '../shared/contracts'
 import type { logger } from './services/logger'
 
-type Handlers = {
+export type Handlers = {
   [K in keyof Requests]: (
     ...args: Parameters<Requests[K]>
   ) => ReturnType<Requests[K]> | Promise<ReturnType<Requests[K]>>

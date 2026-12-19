@@ -4,6 +4,19 @@
 
 [查看多进程架构图](images/electron-architecture.png)
 
+## 主进程启动顺序
+
+从 [main()](../src/main/index.ts) 按顺序阅读八个阶段。
+
+1. [设置应用身份和用户目录](../src/main/profile.ts)，声明协议特权，获取单实例锁。
+2. 等待 Electron 就绪，再[注册资源处理器和权限策略](../src/main/protocol.ts)。
+3. [恢复配置](../src/main/services/store.ts)，建立窗口广播并启动日志记录。
+4. 初始化[退出状态](../src/main/lifecycle.ts)，连接[后台任务和更新服务](../src/main/background.ts)。
+5. 准备窗口操作、[偏好设置](../src/main/services/preferences.ts)和[计数服务](../src/main/services/counter.ts)。
+6. 注册 [IPC 请求处理器](../src/main/handlers.ts)，创建托盘并显示已保存的计数。
+7. 应用主题和快捷键，打开主窗口。打包应用在页面首次加载完成后启动更新检查定时器。
+8. 绑定应用唤醒、系统关机和退出清理事件。
+
 ## 从加号开始读
 
 1. [首页](../src/renderer/src/pages/Home.tsx) 调用 window.desktop.counter.increment()。React 通过 useLive 先订阅事件再读取初值，避免较晚的首次查询覆盖新事件。

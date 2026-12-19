@@ -4,7 +4,25 @@
 import { BrowserWindow, dialog, nativeTheme, screen } from 'electron'
 import { join } from 'node:path'
 import { trusted, shouldHide, type Exit } from './services/policy'
+import type { Events } from '../shared/contracts'
 import type { logger } from './services/logger'
+
+// 广播前重新核对窗口和当前页面，避免把事件发往已离开的页面。
+export function createWindowRegistry(entry: string) {
+  const windows = new Set<BrowserWindow>()
+  function emit<K extends keyof Events>(key: K, value: Events[K]) {
+    for (const w of windows)
+      if (
+        !w.isDestroyed() &&
+        !w.webContents.isDestroyed() &&
+        w.webContents.getURL() &&
+        trusted(w.webContents.getURL(), entry)
+      )
+        w.webContents.send(key, value)
+  }
+  return { windows, emit }
+}
+export type Emit = ReturnType<typeof createWindowRegistry>['emit']
 
 interface WindowOptions {
   entry: string
@@ -19,7 +37,19 @@ interface WindowOptions {
 }
 export function windowFactory(options: WindowOptions) {
   const { entry, windows, log, quit, exitState } = options
-  return function create(primary = false) {
+  let main: BrowserWindow | undefined
+  function show() {
+    if (!main || main.isDestroyed()) return
+    if (main.isMinimized()) main.restore()
+    main.show()
+    main.focus()
+  }
+  function toggle() {
+    if (main?.isVisible() && !main.isMinimized()) main.hide()
+    else show()
+  }
+
+  function create(primary = false) {
     const bounds = primary ? options.loadBounds() : undefined
     // 显示器布局可能已变化，将旧坐标限制在当前工作区内。
     const display = (bounds ? screen.getDisplayMatching(bounds) : screen.getPrimaryDisplay()).workArea
@@ -97,5 +127,22 @@ export function windowFactory(options: WindowOptions) {
     })
     void w.loadURL(entry)
     return w
+  }
+
+  return {
+    openMain() {
+      main = create(true)
+      return main
+    },
+    openNew() {
+      create()
+    },
+    show,
+    toggle,
+    hide: () => main?.hide(),
+    showUpdates() {
+      show()
+      main?.webContents.send('navigate', 'update')
+    }
   }
 }

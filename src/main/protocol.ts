@@ -7,6 +7,13 @@ import { join, extname } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { resource } from './services/policy'
 
+// 协议特权必须在 ready 前声明，实际请求处理器在 ready 后安装。
+export function declareScheme() {
+  protocol.registerSchemesAsPrivileged([
+    { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }
+  ])
+}
+
 export function registerProtocol() {
   protocol.handle('app', async (req) => {
     const path = resource(req.url)

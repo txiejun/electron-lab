@@ -4,6 +4,19 @@
 
 [View the process diagram](images/electron-architecture.png)
 
+## Main process startup
+
+Follow the eight stages in [main()](../src/main/index.ts).
+
+1. [Set the app identity and profile directory](../src/main/profile.ts), declare scheme privileges, and acquire the single-instance lock.
+2. Wait for Electron to become ready before [registering resource and permission handlers](../src/main/protocol.ts).
+3. [Restore saved state](../src/main/services/store.ts), set up window broadcasts, and start logging.
+4. Initialize [exit state](../src/main/lifecycle.ts) and connect [background tasks and updates](../src/main/background.ts).
+5. Prepare window controls, [preferences](../src/main/services/preferences.ts), and the [counter](../src/main/services/counter.ts).
+6. Register [IPC request handlers](../src/main/handlers.ts), create the tray, and display the saved count.
+7. Apply the theme and shortcut, then open the main window. Packaged apps schedule update checks after the first page load.
+8. Bind activation, system shutdown, and quit cleanup handlers.
+
 ## Follow a click on the plus button
 
 1. The [home page](../src/renderer/src/pages/Home.tsx) calls `window.desktop.counter.increment()`. React uses `useLive` to subscribe before fetching the initial value so a late response cannot overwrite a newer event.
